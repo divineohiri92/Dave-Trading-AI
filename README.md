@@ -28,7 +28,7 @@ The client chart refreshes history on symbol/timeframe changes, displays candles
 
 - `POST /api/ai/analyze` calls Google Gemini (`AI_API_KEY`, optional `GEMINI_MODEL`) and supplies the latest Twelve Data quote and candles as context. The AI key is never sent to the browser.
 - `GET /api/news?symbol=BTC/USD` calls Marketaux using `MARKETAUX_API_KEY`.
-- Google OAuth uses an authorization-code flow with state validation and an HttpOnly, signed seven-day cookie. Configure `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `AUTH_SECRET` (random high-entropy value), and `APP_URL` on the server. The signed cookie is not a user database; persistent accounts/session revocation are not included.
+- Google OAuth uses an authorization-code flow with state validation and an HttpOnly, signed seven-day cookie. Configure `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` on the server. `AUTH_SECRET` is optional but recommended as a separate high-entropy signing secret; if omitted, the cookie-signing key is domain-separated and derived from the Google client secret. `APP_URL` sets the canonical production origin; Vercel preview builds use `VERCEL_URL`. The signed cookie is not a user database; persistent accounts/session revocation are not included.
 - Local Google OAuth: authorized JavaScript origin `http://localhost:3000`; authorized redirect URI `http://localhost:3000/api/auth/google/callback`. For production, set `APP_URL` to the exact HTTPS site origin and register `${APP_URL}/api/auth/google/callback` plus origin `${APP_URL}` with Google. Do not register a guessed production URL.
 
 Live streaming updates are not implemented because the market-data integration uses Twelve Data REST endpoints; dashboard quotes refresh every 60 seconds.
