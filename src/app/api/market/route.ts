@@ -9,7 +9,7 @@ export async function GET(req: NextRequest) {
  if (mode === 'search') {const query=(searchParams.get('query')||'').trim().slice(0,80);if(query.length<2)return NextResponse.json({error:'Search needs at least two characters.'},{status:400});try{return NextResponse.json({results:await searchSymbols(query)})}catch(e){return NextResponse.json({error:e instanceof Error?e.message:'Symbol search unavailable.'},{status:503})}}
  if (mode === 'quotes') {
   const symbols=(searchParams.get('symbols')||'').split(',').map(s=>s.trim().toUpperCase()).filter(Boolean);
-  if(!symbols.length||symbols.length>12||symbols.some(s=>!valid.test(s)))return NextResponse.json({error:'Provide 1–12 valid comma-separated symbols.'},{status:400});
+  if(symbols.length!==1||symbols.some(s=>!valid.test(s)))return NextResponse.json({error:'Alpha Vantage serves one symbol per quote request. Provide exactly one symbol.'},{status:400});
   try{return NextResponse.json({quotes:await quotes(symbols),updatedAt:new Date().toISOString()})}catch(e){return NextResponse.json({error:e instanceof Error?e.message:'Unable to retrieve quotes.'},{status:503})}
  }
  if (!valid.test(symbol)) return NextResponse.json({ error: 'Invalid symbol.' }, { status: 400 });

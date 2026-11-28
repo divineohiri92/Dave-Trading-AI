@@ -21,10 +21,10 @@ Configure `ALPHA_VANTAGE_API_KEY` as a server environment variable in the hostin
 - `GET /api/market?symbol=BTC/USD`: quote route.
 - `GET /api/market?mode=candles&symbol=BTC/USD&interval=1day`: historical candles; supported intervals are `1min`, `5min`, `15min`, `30min`, `1h`, `4h`, `1day`, and `1week`.
 - `GET /api/market?mode=search&query=silver`: server-side Alpha Vantage symbol search.
-- `GET /api/market?mode=quotes&symbols=EUR/USD,WTI/USD`: batched quote request (up to 12 symbols); index quote fallbacks are explicitly marked in the result.
+- `GET /api/market?mode=quote&symbol=EUR/USD`: one quote request for exactly one symbol; bulk quote requests are rejected.
 - Provider errors and missing credentials return useful JSON errors; secrets stay server-side.
 
-The dashboard quote set auto-syncs every 60 seconds. The Markets workspace adds major/minor forex pairs and commodities (precious metals, energy, industrial metals), refreshes the extended catalog on entry and every five minutes, and provides Alpha Vantage symbol search. Alpha Vantage requests quotes one symbol at a time; frequent refreshes or loading the full catalog can exhaust provider quotas. NDX/SPX use clearly labeled QQQ/SPY ETF proxy quotes because they are not directly supported as index symbols here.
+The dashboard loads one selected symbol quote on demand. Markets does not prefetch the catalog or poll automatically: selecting an instrument requests only that symbol, and bulk quote requests are rejected by the server. The workspace includes major/minor forex pairs, commodities (precious metals, energy, industrial metals), and Alpha Vantage symbol search. Each selection consumes provider quota; NDX/SPX use clearly labeled QQQ/SPY ETF proxy quotes.
 
 The client chart refreshes history on symbol/timeframe changes, displays candlesticks, volume, and crosshair OHLCV readout, supports wheel zoom/scale, drag pan, responsive resize and fullscreen. EMA 20/50/200 and Bollinger bands are derived from sourced candles; optional support/resistance pivot lines and Fibonacci retracements are data-derived. No AI entry/exit signals are hard-coded.
 
@@ -35,7 +35,7 @@ The client chart refreshes history on symbol/timeframe changes, displays candles
 - Google OAuth uses an authorization-code flow with state validation and an HttpOnly, signed seven-day cookie. Configure `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` on the server. `AUTH_SECRET` is optional but recommended as a separate high-entropy signing secret; if omitted, the cookie-signing key is domain-separated and derived from the Google client secret. `APP_URL` sets the canonical production origin; Vercel preview builds use `VERCEL_URL`. The signed cookie is not a user database; persistent accounts/session revocation are not included.
 - Local Google OAuth: authorized JavaScript origin `http://localhost:3000`; authorized redirect URI `http://localhost:3000/api/auth/google/callback`. For production, set `APP_URL` to the exact HTTPS site origin and register `${APP_URL}/api/auth/google/callback` plus origin `${APP_URL}` with Google. Do not register a guessed production URL.
 
-Live streaming updates are not implemented because the market-data integration uses Alpha Vantage REST endpoints; dashboard quotes currently refresh every 60 seconds. Consider your provider's request quota when enabling frequent refreshes.
+Live streaming updates are not implemented. Alpha Vantage REST requests are made one symbol at a time when the user selects a symbol; the dashboard does not poll automatically.
 ## TradingView notice
 
 Charts are rendered with the official `lightweight-charts` npm package. The chart includes a Powered by TradingView Lightweight Charts attribution/link per its attribution requirements; see [the project](https://github.com/tradingview/lightweight-charts) for license details.
