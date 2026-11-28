@@ -44,6 +44,7 @@ export async function candles(symbol: string, interval: string, outputsize = '50
   if (!Array.isArray(data.values)) throw new Error('No historical candles were returned for this symbol and timeframe.');
   return data.values.map((v: any) => ({ time: Math.floor(new Date(v.datetime + (v.datetime.length === 10 ? 'T00:00:00Z' : 'Z')).getTime()/1000), open: Number(v.open), high: Number(v.high), low: Number(v.low), close: Number(v.close), volume: Number(v.volume) || 0 })).filter((c: Candle) => Number.isFinite(c.time) && Number.isFinite(c.close));
 }
+export async function searchSymbols(query:string){const data=await request('/symbol_search',{symbol:query,outputsize:'12'});if(!Array.isArray(data.data))throw new Error('No matching symbols returned by Twelve Data.');return data.data.map((item:any)=>({symbol:String(item.symbol||''),name:String(item.instrument_name||item.name||''),exchange:String(item.exchange||''),country:String(item.country||''),type:String(item.instrument_type||item.type||''),access:String(item.access?.global||'')})).filter((x:any)=>x.symbol);}
 export function sma(values: number[], period: number) { return values.map((_, i) => i < period - 1 ? null : values.slice(i-period+1, i+1).reduce((a,b)=>a+b,0)/period); }
 export function ema(values: number[], period: number): (number|null)[] {
  const out: (number|null)[] = []; const alpha=2/(period+1); let prev: number|undefined;

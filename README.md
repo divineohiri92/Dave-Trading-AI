@@ -20,9 +20,13 @@ Configure `TWELVE_DATA_API_KEY` as a server environment variable in the hosting 
 - `src/lib/market-data.ts`: Twelve Data server adapter, OHLC normalization and EMA/SMA calculation entry points.
 - `GET /api/market?symbol=BTC/USD`: quote route.
 - `GET /api/market?mode=candles&symbol=BTC/USD&interval=1day`: historical candles; supported intervals are `1min`, `5min`, `15min`, `30min`, `1h`, `4h`, `1day`, and `1week`.
+- `GET /api/market?mode=search&query=silver`: server-side Twelve Data symbol search.
+- `GET /api/market?mode=quotes&symbols=EUR/USD,WTI/USD`: batched quote request (up to 12 symbols); index quote fallbacks are explicitly marked in the result.
 - Provider errors and missing credentials return useful JSON errors; secrets stay server-side.
 
-The client chart refreshes history on symbol/timeframe changes, displays candlesticks and volume, supports crosshair, wheel zoom/scale, drag pan, responsive resize and fullscreen. EMA 20/50/200 and Bollinger bands are derived from sourced candles; optional support/resistance pivot lines and Fibonacci retracements are data-derived. No AI entry/exit signals are hard-coded.
+The dashboard quote set auto-syncs every 60 seconds. The Markets workspace adds major/minor forex pairs and commodities (precious metals, energy, industrial metals), refreshes the extended catalog on entry and every five minutes, and provides Twelve Data symbol search. NDX/SPX are requested as index symbols; if the provider denies index entitlement, the UI transparently falls back to QQQ/SPY ETF proxies and labels the source instead of presenting those as index prices. Twelve Data market-index coverage may require a higher plan tier.
+
+The client chart refreshes history on symbol/timeframe changes, displays candlesticks, volume, and crosshair OHLCV readout, supports wheel zoom/scale, drag pan, responsive resize and fullscreen. EMA 20/50/200 and Bollinger bands are derived from sourced candles; optional support/resistance pivot lines and Fibonacci retracements are data-derived. No AI entry/exit signals are hard-coded.
 
 ## AI, news and Google sign-in
 
