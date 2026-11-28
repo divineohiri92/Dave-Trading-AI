@@ -35,23 +35,24 @@ function quoteFrom(result:any, symbol:string):Quote {
   if(!valid.length) throw new Error(`${symbol}: Yahoo Finance returned no current quote.`);
   const last=valid.at(-1)!;const prev=valid.at(-2)?.price??Number(result.meta?.chartPreviousClose??result.meta?.previousClose??last.price);
   const change=last.price-prev;
-  return {symbol,price:last.price,change,percentChange:prev?change/prev*100:0,high:Number.isFinite(last.high)?last.high:last.price,low:Number.isFinite(last.low)?last.low:last.price,timestamp:last.time};
+  const dayHigh=Number(result.meta?.regularMarketDayHigh),dayLow=Number(result.meta?.regularMarketDayLow);
+  return {symbol,price:last.price,change,percentChange:prev?change/prev*100:0,high:Number.isFinite(dayHigh)?dayHigh:Number.isFinite(last.high)?last.high:last.price,low:Number.isFinite(dayLow)?dayLow:Number.isFinite(last.low)?last.low:last.price,timestamp:last.time};
 }
 export async function quote(symbol:string):Promise<Quote>{
- const result=await chart(symbol,{range:'5d',interval:'1d',events:'div,splits'});
- return quoteFrom(result,symbol);
+ try{return quoteFrom(await chart(symbol,{range:'1d',interval:'1m'}),symbol)}
+ catch{return quoteFrom(await chart(symbol,{range:'5d',interval:'1d',events:'div,splits'}),symbol)}
 }
 export async function quotes(symbols:string[]):Promise<Record<string,Quote|{error:string}>>{
  const out:Record<string,Quote|{error:string}>={};
  for(const symbol of symbols){
   const proxy=symbol==='NDX'?'QQQ':symbol==='SPX'?'SPY':null;
-  try{if(proxy){const q=quoteFrom(await chart(proxy,{range:'5d',interval:'1d'}),proxy);out[symbol]={...q,symbol,providerSymbol:proxy}}else out[symbol]=await quote(symbol)}
+  try{if(proxy){const q=await quote(proxy);out[symbol]={...q,symbol,providerSymbol:proxy}}else out[symbol]=await quote(symbol)}
   catch(e){out[symbol]={error:e instanceof Error?e.message:`${symbol}: Yahoo Finance quote unavailable.`}}
  }
  return out;
 }
 export async function quoteWithProxy(symbol:string):Promise<Quote>{
- if(symbol==='NDX'||symbol==='SPX'){const proxy=symbol==='NDX'?'QQQ':'SPY';return {...quoteFrom(await chart(proxy,{range:'5d',interval:'1d'}),proxy),symbol,providerSymbol:proxy};}
+ if(symbol==='NDX'||symbol==='SPX'){const proxy=symbol==='NDX'?'QQQ':'SPY';return {...await quote(proxy),symbol,providerSymbol:proxy};}
  return quote(symbol);
 }
 function rangeFor(interval:string,outputsize:string){
