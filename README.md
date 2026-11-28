@@ -1,1 +1,37 @@
-# Dave-Trading-AI
+# Dave Trading AI
+
+A responsive market-analysis workspace built with Next.js, TypeScript, the official TradingView Lightweight Charts package and a server-only Twelve Data adapter.
+
+## Run locally
+
+1. Use Node.js 20+.
+2. `npm install`
+3. Copy `.env.example` to `.env.local` and set `TWELVE_DATA_API_KEY` on the server. Never prefix this key with `NEXT_PUBLIC_`.
+4. `npm run dev`
+
+Without a configured API key, quote cards and charts intentionally show explicit unavailable states; no market data is fabricated. Twelve Data symbol access, endpoints, quotas, and timeframes depend on the account plan. BTC/USD and forex formats are passed through to the provider; equity index symbols may require a plan-specific supported symbol such as `NDX`/`SPX` or a mapped exchange symbol.
+
+## Deployment
+
+Configure `TWELVE_DATA_API_KEY` as a server environment variable in the hosting project (for example, Vercel Project Settings → Environment Variables), then redeploy. `.env*` files are git-ignored. Never use secrets supplied in chat or source code; rotate any credentials that have been exposed and replace them with newly issued keys in the provider/hosting secret manager.
+
+## Data/API architecture
+
+- `src/lib/market-data.ts`: Twelve Data server adapter, OHLC normalization and EMA/SMA calculation entry points.
+- `GET /api/market?symbol=BTC/USD`: quote route.
+- `GET /api/market?mode=candles&symbol=BTC/USD&interval=1day`: historical candles; supported intervals are `1min`, `5min`, `15min`, `30min`, `1h`, `4h`, `1day`, and `1week`.
+- Provider errors and missing credentials return useful JSON errors; secrets stay server-side.
+
+The client chart refreshes history on symbol/timeframe changes, displays candlesticks and volume, supports crosshair, wheel zoom/scale, drag pan, responsive resize and fullscreen. EMA 20/50/200 and Bollinger bands are derived from sourced candles; optional support/resistance pivot lines and Fibonacci retracements are data-derived. No AI entry/exit signals are hard-coded.
+
+## AI, news and Google sign-in
+
+- `POST /api/ai/analyze` calls Google Gemini (`AI_API_KEY`, optional `GEMINI_MODEL`) and supplies the latest Twelve Data quote and candles as context. The AI key is never sent to the browser.
+- `GET /api/news?symbol=BTC/USD` calls Marketaux using `MARKETAUX_API_KEY`.
+- Google OAuth uses an authorization-code flow with state validation and an HttpOnly, signed seven-day cookie. Configure `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `AUTH_SECRET` (random high-entropy value), and `APP_URL` on the server. The signed cookie is not a user database; persistent accounts/session revocation are not included.
+- Local Google OAuth: authorized JavaScript origin `http://localhost:3000`; authorized redirect URI `http://localhost:3000/api/auth/google/callback`. For production, set `APP_URL` to the exact HTTPS site origin and register `${APP_URL}/api/auth/google/callback` plus origin `${APP_URL}` with Google. Do not register a guessed production URL.
+
+Live streaming updates are not implemented because the market-data integration uses Twelve Data REST endpoints; dashboard quotes refresh every 60 seconds.
+## TradingView notice
+
+Charts are rendered with the official `lightweight-charts` npm package. The chart includes a Powered by TradingView Lightweight Charts attribution/link per its attribution requirements; see [the project](https://github.com/tradingview/lightweight-charts) for license details.
